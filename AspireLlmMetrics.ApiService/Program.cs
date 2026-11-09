@@ -21,10 +21,7 @@ builder.Services.AddOptions<LlmOptions>()
         options => !string.IsNullOrWhiteSpace(options.Model),
         "LLM:Model doit être configuré.")
     .Validate(
-        options => Uri.TryCreate(
-            options.Endpoint,
-            UriKind.Absolute,
-            out _),
+        options => Uri.TryCreate(options.Endpoint, UriKind.Absolute, out _),
         "LLM:Endpoint doit être une URL valide.")
     .ValidateOnStart();
 

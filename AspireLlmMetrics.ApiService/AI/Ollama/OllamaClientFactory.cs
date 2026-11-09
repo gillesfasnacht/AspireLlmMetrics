@@ -10,8 +10,7 @@ namespace AspireLlmMetrics.ApiService.AI.Ollama
         {
             ArgumentNullException.ThrowIfNull(options);
 
-            var client = new OllamaApiClient(
-                new Uri(options.Endpoint))
+            var client = new OllamaApiClient(new Uri(options.Endpoint))
             {
                 SelectedModel = options.Model
             };
