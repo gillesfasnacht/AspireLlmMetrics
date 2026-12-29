@@ -1,13 +1,34 @@
 using AspireLlmMetrics.AppHost.OpenTelemetryCollector;
+using AspireLlmMetrics.AppHost.Messaging;
+using Microsoft.Extensions.Configuration;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
+// --- 0. RabbitMQ (Messaging Pipeline) ---
+//
+// The messaging pipeline is optional and can be run independently of the other services for development or testing purposes.
+// In MessagingResourceBuilderExtensions.cs, folder "Messaging"
+// the RabbitMQ cluster is configured with a quorum size of 1 for development and 3 for production.
+//
+// RabbitMq repository : https://github.com/rabbitmq/rabbitmq-server
+//
+builder.AddMessagingPipeline();
+
+// Run just the messaging pipeline when developing or validating RabbitMQ independently.
+if (builder.Configuration.GetValue<bool>("Messaging:Only"))
+{
+    builder.Build().Run();
+    return;
+}
+
 // --- 1a. Metrics API (.NET) ---
-var apiService = builder.AddProject<Projects.AspireLlmMetrics_ApiService>("apiservice")
+//
+var apiService = builder.AddDotnetProject("apiservice", "../AspireLlmMetrics.ApiService/AspireLlmMetrics.ApiService.csproj")
     .WithHttpHealthCheck("/health");
 
 // --- 1b. Web Frontend (.NET) ---
-var webFrontend = builder.AddProject<Projects.AspireLlmMetrics_Web>("webfrontend")
+//
+var webFrontend = builder.AddDotnetProject("webfrontend", "../AspireLlmMetrics.Web/AspireLlmMetrics.Web.csproj")
     .WithReference(apiService)
     .WaitFor(apiService)
     .WithHttpHealthCheck("/health");

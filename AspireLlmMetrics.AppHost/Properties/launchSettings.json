@@ -24,6 +24,32 @@
         "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19062",
         "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20030"
       }
+    },
+    "dev": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:15052",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19062",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20030",
+        "RabbitMQ__Mode": "dev"
+      }
+    },
+    "production": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": false,
+      "applicationUrl": "http://localhost:15052",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "DOTNET_ENVIRONMENT": "Development",
+        "ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL": "http://localhost:19062",
+        "ASPIRE_RESOURCE_SERVICE_ENDPOINT_URL": "http://localhost:20030",
+        "RabbitMQ__Mode": "production"
+      }
     }
   }
 }

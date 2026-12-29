@@ -20,9 +20,9 @@ public sealed class ChatEndpointTests
         using var capture = new MetricCapture();
         await using var app = new ChatApplication();
         using var client = app.CreateClient();
-        using var response = await client.PostAsJsonAsync("/chat", new { prompt = "Hello" });
+        using var response = await client.PostAsJsonAsync("/chat", new { prompt = "Hello" }, TestContext.Current.CancellationToken);
         response.EnsureSuccessStatusCode();
-        var chat = await response.Content.ReadFromJsonAsync<AspireLlmMetrics.ApiService.Chat.ChatResponse>();
+        var chat = await response.Content.ReadFromJsonAsync<AspireLlmMetrics.ApiService.Chat.ChatResponse>(TestContext.Current.CancellationToken);
         Assert.Equal("Bonjour", chat!.Response);
         Assert.Equal(5, chat.TotalTokens);
         Assert.Equal(1, capture.Sum("llm.requests"));
@@ -37,7 +37,7 @@ public sealed class ChatEndpointTests
         using var client = app.CreateClient();
         var service = new AgentChatService(new TestClientFactory(client));
         var text = "";
-        await foreach (var item in service.SendAsync("Hello"))
+        await foreach (var item in service.SendAsync("Hello", TestContext.Current.CancellationToken))
             if (item is AgentTextEvent chunk) text += chunk.Text;
         Assert.Equal("Bonjour", text);
         Assert.Equal(1, capture.Sum("llm.requests"));
@@ -54,7 +54,7 @@ public sealed class ChatEndpointTests
         using var capture = new MetricCapture();
         await using var app = new ChatApplication();
         using var client = app.CreateClient();
-        using var response = await client.PostAsJsonAsync("/chat", new { prompt });
+        using var response = await client.PostAsJsonAsync("/chat", new { prompt }, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(0, capture.Sum("llm.requests"));
     }

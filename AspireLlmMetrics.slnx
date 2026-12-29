@@ -2,7 +2,10 @@
   <Folder Name="/Solution Items/" />
   <Project Path="AspireLlmMetrics.ApiService/AspireLlmMetrics.ApiService.csproj" />
   <Project Path="AspireLlmMetrics.AppHost/AspireLlmMetrics.AppHost.csproj" />
+  <Project Path="AspireLlmMetrics.Producer/AspireLlmMetrics.Producer.csproj" />
   <Project Path="AspireLlmMetrics.ServiceDefaults/AspireLlmMetrics.ServiceDefaults.csproj" />
   <Project Path="AspireLlmMetrics.Tests/AspireLlmMetrics.Tests.csproj" />
   <Project Path="AspireLlmMetrics.Web/AspireLlmMetrics.Web.csproj" />
+  <Project Path="AspireLlmMetrics.Messaging/AspireLlmMetrics.Messaging.csproj" />
+  <Project Path="AspireLlmMetrics.Worker/AspireLlmMetrics.Worker.csproj" />
 </Solution>

@@ -37,7 +37,7 @@ builder.Services.AddSingleton<IChatClient>(services =>
 builder.Services.AddSingleton<AIAgent>(serviceProvider =>
 {
     var client = serviceProvider.GetRequiredService<IChatClient>();
-    return client.AsAIAgent();
+    return client.AsAIAgent(name: "chat");
 });
 
 builder.Services.AddSingleton<ChatAgent>();

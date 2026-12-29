@@ -8,7 +8,7 @@ using System.Diagnostics.Metrics;
 using System.Runtime.CompilerServices;
 using Xunit;
 
-[assembly: CollectionBehavior(DisableTestParallelization = true)]
+[assembly: Xunit.v3.Parallelization(Mode = Xunit.Sdk.ParallelMode.None)]
 
 namespace AspireLlmMetrics.Tests;
 
@@ -35,12 +35,12 @@ public sealed class TelemetryTests
         if (streaming)
         {
             var text = "";
-            await foreach (var update in client.GetStreamingResponseAsync("Hello")) text += update.Text;
+            await foreach (var update in client.GetStreamingResponseAsync("Hello", cancellationToken: TestContext.Current.CancellationToken)) text += update.Text;
             Assert.Equal("Bonjour", text);
         }
         else
         {
-            Assert.Equal("Bonjour", (await client.GetResponseAsync("Hello")).Text);
+            Assert.Equal("Bonjour", (await client.GetResponseAsync("Hello", cancellationToken: TestContext.Current.CancellationToken)).Text);
         }
 
         Assert.Equal(1, capture.Sum("llm.requests"));
@@ -64,7 +64,7 @@ public sealed class TelemetryTests
     {
         using var capture = new MetricCapture();
         using var services = new ServiceCollection().AddMetrics().BuildServiceProvider();
-        using var cts = new CancellationTokenSource();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         if (cancelled) cts.Cancel();
         Exception failure = cancelled ? new OperationCanceledException(cts.Token) : new InvalidOperationException("Provider failed");
         using var client = new InstrumentedChatClient(new StubChatClient(failure),
@@ -95,7 +95,7 @@ public sealed class TelemetryTests
         using var services = new ServiceCollection().AddMetrics().BuildServiceProvider();
         using var client = new InstrumentedChatClient(new StubChatClient(),
             new LlmMetrics(services.GetRequiredService<IMeterFactory>()), "test-model");
-        await foreach (var _ in client.GetStreamingResponseAsync("Hello")) break;
+        await foreach (var _ in client.GetStreamingResponseAsync("Hello", cancellationToken: TestContext.Current.CancellationToken)) break;
         Assert.Equal(1, capture.Sum("llm.requests"));
         Assert.Equal(1, capture.Sum("llm.cancellations"));
         Assert.Equal(0, capture.Sum("llm.successes"));
@@ -109,7 +109,7 @@ public sealed class TelemetryTests
         using var services = new ServiceCollection().AddMetrics().BuildServiceProvider();
         using var client = new InstrumentedChatClient(new StubChatClient(new OperationCanceledException()),
             new LlmMetrics(services.GetRequiredService<IMeterFactory>()), "test-model");
-        await Assert.ThrowsAsync<OperationCanceledException>(() => client.GetResponseAsync("Hello"));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => client.GetResponseAsync("Hello", cancellationToken: TestContext.Current.CancellationToken));
         Assert.Equal(1, capture.Sum("llm.errors"));
         Assert.Equal(0, capture.Sum("llm.cancellations"));
     }
